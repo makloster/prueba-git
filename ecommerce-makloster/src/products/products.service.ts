@@ -1,9 +1,11 @@
 import { Injectable } from '@nestjs/common'
+import { ProductsRepository } from './products.repository'
 
 @Injectable()
 export class ProductsService {
+  constructor(private readonly productsRepository: ProductsRepository) {}
+
   findAll() {
-    console.log('llamando a /products')
-    return 'Se llamó al endpoint de productos'
+    return this.productsRepository.findAll()
   }
 }

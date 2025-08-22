@@ -1,12 +1,12 @@
-import { Controller, Get } from '@nestjs/common';
-import { ProductsService } from './products.service';
+import { Controller, Get } from '@nestjs/common'
+import { ProductsService } from './products.service'
 
 @Controller('products')
 export class ProductsController {
-  constructor(private readonly productService: ProductsService) {}
+  constructor(private readonly productsService: ProductsService) {}
 
   @Get()
-  getProductList() {
-    return this.productService.findAll();
+  getProductsList() {
+    return this.productsService.findAll()
   }
 }
