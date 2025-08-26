@@ -8,9 +8,11 @@ import {
   Param,
   Post,
   Put,
+  Query,
 } from '@nestjs/common'
 import { UsersService } from './users.service'
 import { User } from './users.entity'
+import { validateUser } from '../utils/validate'
 
 @Controller('users')
 export class UsersController {
@@ -18,14 +20,21 @@ export class UsersController {
 
   @Get()
   @HttpCode(HttpStatus.OK)
-  getUsersList() {
-    return this.usersService.findAll()
+  getUsersList(
+    @Query('page') page: number = 1,
+    @Query('limit') limit: number = 5,
+  ) {
+    return this.usersService.findAll(page, limit)
   }
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
   addOne(@Body() createUser: User) {
-    return this.usersService.addOne(createUser)
+    if (validateUser(createUser)) {
+      return this.usersService.addOne(createUser)
+    } else {
+      return 'Usuario no válido'
+    }
   }
 
   @Get(':id')
@@ -37,7 +46,11 @@ export class UsersController {
   @Put(':id')
   @HttpCode(HttpStatus.OK)
   update(@Param('id') id: string, @Body() updateUser: User) {
-    return this.usersService.update(id, updateUser)
+    if (validateUser(updateUser)) {
+      return this.usersService.update(id, updateUser)
+    } else {
+      return 'Usuario no válido'
+    }
   }
 
   @Delete(':id')

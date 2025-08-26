@@ -6,8 +6,9 @@ import { User } from './users.entity'
 export class UsersService {
   constructor(private readonly usersRepository: UsersRepository) {}
 
-  findAll(): Omit<User, 'password'>[] {
-    return this.usersRepository.findAll().map(({ password, ...rest }) => rest)
+  findAll(page: number, limit: number): Omit<User, 'password'>[] {
+    const allUsers = this.usersRepository.findAll(page, limit)
+    return allUsers.map(({ password, ...rest }) => rest)
   }
 
   addOne(createUser: User): string {
