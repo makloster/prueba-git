@@ -10,19 +10,20 @@ export class ProductsService {
     return this.productsRepository.findAll()
   }
 
-  addOne(createProduct: Product) {
-    return 'Esta acción crea un nuevo producto'
+  addOne(createProduct: Product): string {
+    this.productsRepository.addOne(createProduct)
+    return `Nuevo producto creado con #${createProduct.id}`
   }
 
-  findOne(id: string) {
-    return `Esta acción devuelve el producto con el id #${id}`
+  findOne(id: string): Product | undefined {
+    return this.productsRepository.findOne(id)
   }
 
-  update(id: string, updateProduct: Product) {
-    return `Esta acción actualiza el producto con el id #${id}`
+  update(id: string, updateProduct: Product): string {
+    return this.productsRepository.update(id, updateProduct)
   }
 
-  remove(id: string) {
-    return `Esta acción elimina el producto con el id #${id}`
+  remove(id: string): string {
+    return this.productsRepository.delete(id)
   }
 }

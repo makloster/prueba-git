@@ -6,23 +6,29 @@ import { User } from './users.entity'
 export class UsersService {
   constructor(private readonly usersRepository: UsersRepository) {}
 
-  findAll() {
-    return this.usersRepository.findAll()
+  findAll(): Omit<User, 'password'>[] {
+    return this.usersRepository.findAll().map(({ password, ...rest }) => rest)
   }
 
-  addOne(createUser: User) {
-    return 'Esta acción crea un nuevo usuario'
+  addOne(createUser: User): string {
+    this.usersRepository.addOne(createUser)
+    return `Nuevo usuario creado con #${createUser.id}`
   }
 
-  findOne(id: string) {
-    return `Esta acción devuelve el usuario con el id #${id}`
+  findOne(id: string): Omit<User, 'password'> | undefined {
+    const userFound = this.usersRepository.findOne(id)
+    if (userFound) {
+      const { password, ...rest } = userFound
+      return rest
+    }
+    return undefined
   }
 
-  update(id: string, updateUser: User) {
-    return `Esta acción actualiza el usuario con el id #${id}`
+  update(id: string, updateUser: User): string {
+    return this.usersRepository.update(id, updateUser)
   }
 
-  remove(id: string) {
-    return `Esta acción elimina el usuario con el id #${id}`
+  remove(id: string): string {
+    return this.usersRepository.delete(id)
   }
 }
