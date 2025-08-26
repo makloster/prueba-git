@@ -9,10 +9,12 @@ import {
   Post,
   Put,
   Query,
+  UseGuards,
 } from '@nestjs/common'
 import { UsersService } from './users.service'
 import { User } from './users.entity'
 import { validateUser } from '../utils/validate'
+import { AuthGuard } from '../auth/guards/auth.guard'
 
 @Controller('users')
 export class UsersController {
@@ -20,6 +22,7 @@ export class UsersController {
 
   @Get()
   @HttpCode(HttpStatus.OK)
+  @UseGuards(AuthGuard)
   getUsersList(
     @Query('page') page: number = 1,
     @Query('limit') limit: number = 5,
@@ -39,12 +42,14 @@ export class UsersController {
 
   @Get(':id')
   @HttpCode(HttpStatus.OK)
+  @UseGuards(AuthGuard)
   findOne(@Param('id') id: string) {
     return this.usersService.findOne(id)
   }
 
   @Put(':id')
   @HttpCode(HttpStatus.OK)
+  @UseGuards(AuthGuard)
   update(@Param('id') id: string, @Body() updateUser: User) {
     if (validateUser(updateUser)) {
       return this.usersService.update(id, updateUser)
@@ -55,6 +60,7 @@ export class UsersController {
 
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
+  @UseGuards(AuthGuard)
   remove(@Param('id') id: string) {
     return this.usersService.remove(id)
   }
