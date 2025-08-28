@@ -26,7 +26,7 @@ export class ProductsController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  @UseGuards(AuthGuard)
+  // @UseGuards(AuthGuard)
   addOne(@Body() createProduct: Product) {
     return this.productsService.addOne(createProduct)
   }
@@ -39,14 +39,14 @@ export class ProductsController {
 
   @Put(':id')
   @HttpCode(HttpStatus.OK)
-  @UseGuards(AuthGuard)
+  // @UseGuards(AuthGuard)
   update(@Param('id') id: string, @Body() updateProduct: Product) {
     return this.productsService.update(id, updateProduct)
   }
 
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
-  @UseGuards(AuthGuard)
+  // @UseGuards(AuthGuard)
   remove(@Param('id') id: string) {
     return this.productsService.remove(id)
   }

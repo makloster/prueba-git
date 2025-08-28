@@ -22,7 +22,7 @@ export class UsersController {
 
   @Get()
   @HttpCode(HttpStatus.OK)
-  @UseGuards(AuthGuard)
+  // @UseGuards(AuthGuard)
   getUsersList(
     @Query('page') page: number = 1,
     @Query('limit') limit: number = 5,
@@ -42,14 +42,14 @@ export class UsersController {
 
   @Get(':id')
   @HttpCode(HttpStatus.OK)
-  @UseGuards(AuthGuard)
+  // @UseGuards(AuthGuard)
   findOne(@Param('id') id: string) {
     return this.usersService.findOne(id)
   }
 
   @Put(':id')
   @HttpCode(HttpStatus.OK)
-  @UseGuards(AuthGuard)
+  // @UseGuards(AuthGuard)
   update(@Param('id') id: string, @Body() updateUser: User) {
     if (validateUser(updateUser)) {
       return this.usersService.update(id, updateUser)
@@ -60,7 +60,7 @@ export class UsersController {
 
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
-  @UseGuards(AuthGuard)
+  // @UseGuards(AuthGuard)
   remove(@Param('id') id: string) {
     return this.usersService.remove(id)
   }
