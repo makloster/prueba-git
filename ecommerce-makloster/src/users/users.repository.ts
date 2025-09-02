@@ -1,67 +1,73 @@
-import { User } from './users.entity'
+import { InjectRepository } from '@nestjs/typeorm'
+import { User } from './entities/users.entity'
+import { Repository } from 'typeorm'
 
 export class UsersRepository {
-  private users: User[] = [
-    {
-      id: '1',
-      email: 'pepe@mail.com',
-      name: 'Jose Perez',
-      password: 'Pass!1234',
-      address: 'Algún lugar 234',
-      phone: '78465123',
-      country: 'Argentina',
-      city: 'Santa Fe',
-    },
-    {
-      id: '2',
-      email: 'carlitos@mail.com',
-      name: 'Carlos Lopez',
-      password: 'Pass!1234',
-      address: 'Algún lugar 756',
-      phone: '78465123',
-    },
-  ]
+  constructor(
+    @InjectRepository(User) private usersRepository: Repository<User>,
+  ) {}
 
-  findAll(page: number = 1, limit: number = 5): User[] {
+  async findAll(page: number = 1, limit: number = 5): Promise<Partial<User>[]> {
+    let users = await this.usersRepository.find()
+
     const startIndex = (page - 1) * limit
-    return this.users.slice(startIndex, startIndex + limit)
+    const endIndex = startIndex + +limit
+
+    users = users.slice(startIndex, endIndex)
+
+    return users.map(({ password, ...user }) => user)
   }
 
-  findOne(id: string): User | undefined {
-    const userFound = this.users.find((user) => user.id == id)
-    return userFound
+  async findOne(id: string) {
+    const user = await this.usersRepository.findOne({
+      where: { id },
+      relations: {
+        orders: true,
+      },
+    })
+
+    if (!user) {
+      return 'Usuario no encontrado'
+    }
+
+    const { password, isAdmin, ...userWithoutPassword } = user
+
+    return userWithoutPassword
   }
 
-  findByEmail(email: string): User | undefined {
-    const userFound = this.users.find((user) => user.email == email)
-    return userFound
+  async findByEmail(email: string): Promise<User> {
+    return await this.usersRepository.findOneBy({ email })
   }
 
-  addOne(newUser: User): string {
-    const newId = this.findAll().length + 1
-    newUser.id = newId.toString()
-    this.users.push(newUser)
-    return `Usuario #${newUser.id} creado`
+  async addOne(user: Partial<User>): Promise<Partial<User>> {
+    const newUser = await this.usersRepository.save(user)
+
+    const { password, isAdmin, ...userWithoutPassword } = newUser
+
+    return userWithoutPassword
   }
 
-  update(id: string, updateUser: User): string {
-    const index = this.users.findIndex((user) => user.id == id)
+  async update(id: string, user: Partial<User>) {
+    await this.usersRepository.update(id, user)
 
-    this.users[index].email = updateUser.email
-    this.users[index].name = updateUser.name
-    this.users[index].password = updateUser.password
-    this.users[index].address = updateUser.address
-    this.users[index].phone = updateUser.phone
-    this.users[index].country = updateUser.country
-    this.users[index].city = updateUser.city
+    const updatedUser = await this.usersRepository.findOneBy({ id })
 
-    return `Usuario #${index} actualizado`
+    const { password, isAdmin, ...userWithoutPassword } = updatedUser
+
+    return userWithoutPassword
   }
 
-  delete(id: string): string {
-    const index = this.users.findIndex((user) => user.id == id)
-    this.users.splice(index, 1)
+  async delete(id: string): Promise<Partial<User> | string> {
+    const user = await this.usersRepository.findOneBy({ id })
 
-    return `Usuario #${index} eliminado`
+    if (!user) {
+      return 'User not found'
+    }
+
+    this.usersRepository.remove(user)
+
+    const { password, isAdmin, ...userWithoutPassword } = user
+
+    return userWithoutPassword
   }
 }

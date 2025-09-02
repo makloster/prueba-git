@@ -3,51 +3,48 @@ import {
   Controller,
   Delete,
   Get,
-  HttpCode,
-  HttpStatus,
   Param,
   Post,
   Put,
-  UseGuards,
+  Query,
 } from '@nestjs/common'
 import { ProductsService } from './products.service'
-import { Product } from './products.entity'
-import { AuthGuard } from '../auth/guards/auth.guard'
+import { Product } from './entities/products.entity'
 
 @Controller('products')
 export class ProductsController {
   constructor(private readonly productsService: ProductsService) {}
 
   @Get()
-  @HttpCode(HttpStatus.OK)
-  getProductsList() {
-    return this.productsService.findAll()
+  async findAll(@Query('page') page: number, @Query('limit') limit: number) {
+    return await this.productsService.findAll(page, limit)
   }
 
-  @Post()
-  @HttpCode(HttpStatus.CREATED)
-  // @UseGuards(AuthGuard)
-  addOne(@Body() createProduct: Product) {
-    return this.productsService.addOne(createProduct)
+  @Get('seeder') //      /products/seeder
+  async addProducts() {
+    return await this.productsService.addProducts()
   }
 
   @Get(':id')
-  @HttpCode(HttpStatus.OK)
-  findOne(@Param('id') id: string) {
-    return this.productsService.findOne(id)
+  async findOne(@Param('id') id: string) {
+    return await this.productsService.findOne(id)
+  }
+
+  @Post()
+  // @UseGuards(AuthGuard)
+  async addOne(@Body() createProduct: Product) {
+    return await this.productsService.addOne(createProduct)
   }
 
   @Put(':id')
-  @HttpCode(HttpStatus.OK)
   // @UseGuards(AuthGuard)
-  update(@Param('id') id: string, @Body() updateProduct: Product) {
-    return this.productsService.update(id, updateProduct)
+  async update(@Query('id') id: string, @Body() updateProduct: Product) {
+    return await this.productsService.update(id, updateProduct)
   }
 
   @Delete(':id')
-  @HttpCode(HttpStatus.OK)
   // @UseGuards(AuthGuard)
-  remove(@Param('id') id: string) {
-    return this.productsService.remove(id)
+  async remove(@Param('id') id: string) {
+    return await this.productsService.remove(id)
   }
 }

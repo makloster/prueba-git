@@ -1,35 +1,28 @@
 import { Injectable } from '@nestjs/common'
 import { UsersRepository } from './users.repository'
-import { User } from './users.entity'
+import { User } from './entities/users.entity'
 
 @Injectable()
 export class UsersService {
   constructor(private readonly usersRepository: UsersRepository) {}
 
-  findAll(page: number, limit: number): Omit<User, 'password'>[] {
-    const allUsers = this.usersRepository.findAll(page, limit)
-    return allUsers.map(({ password, ...rest }) => rest)
+  async findAll(page: number, limit: number) {
+    return await this.usersRepository.findAll(page, limit)
   }
 
-  addOne(createUser: User): string {
-    this.usersRepository.addOne(createUser)
-    return `Nuevo usuario creado con #${createUser.id}`
+  async addOne(user: Partial<User>) {
+    return await this.usersRepository.addOne(user)
   }
 
-  findOne(id: string): Omit<User, 'password'> | undefined {
-    const userFound = this.usersRepository.findOne(id)
-    if (userFound) {
-      const { password, ...rest } = userFound
-      return rest
-    }
-    return undefined
+  async findOne(id: string) {
+    return await this.usersRepository.findOne(id)
   }
 
-  update(id: string, updateUser: User): string {
-    return this.usersRepository.update(id, updateUser)
+  async update(id: string, user: Partial<User>) {
+    return await this.usersRepository.update(id, user)
   }
 
-  remove(id: string): string {
-    return this.usersRepository.delete(id)
+  async remove(id: string) {
+    return await this.usersRepository.delete(id)
   }
 }

@@ -12,7 +12,7 @@ import {
   UseGuards,
 } from '@nestjs/common'
 import { UsersService } from './users.service'
-import { User } from './users.entity'
+import { User } from './entities/users.entity'
 import { validateUser } from '../utils/validate'
 import { AuthGuard } from '../auth/guards/auth.guard'
 
@@ -23,18 +23,18 @@ export class UsersController {
   @Get()
   @HttpCode(HttpStatus.OK)
   // @UseGuards(AuthGuard)
-  getUsersList(
+  async getUsersList(
     @Query('page') page: number = 1,
     @Query('limit') limit: number = 5,
   ) {
-    return this.usersService.findAll(page, limit)
+    return await this.usersService.findAll(page, limit)
   }
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  addOne(@Body() createUser: User) {
+  async addOne(@Body() createUser: User) {
     if (validateUser(createUser)) {
-      return this.usersService.addOne(createUser)
+      return await this.usersService.addOne(createUser)
     } else {
       return 'Usuario no válido'
     }
@@ -43,16 +43,16 @@ export class UsersController {
   @Get(':id')
   @HttpCode(HttpStatus.OK)
   // @UseGuards(AuthGuard)
-  findOne(@Param('id') id: string) {
-    return this.usersService.findOne(id)
+  async findOne(@Param('id') id: string) {
+    return await this.usersService.findOne(id)
   }
 
   @Put(':id')
   @HttpCode(HttpStatus.OK)
   // @UseGuards(AuthGuard)
-  update(@Param('id') id: string, @Body() updateUser: User) {
+  async update(@Param('id') id: string, @Body() updateUser: User) {
     if (validateUser(updateUser)) {
-      return this.usersService.update(id, updateUser)
+      return await this.usersService.update(id, updateUser)
     } else {
       return 'Usuario no válido'
     }
@@ -61,7 +61,7 @@ export class UsersController {
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   // @UseGuards(AuthGuard)
-  remove(@Param('id') id: string) {
-    return this.usersService.remove(id)
+  async remove(@Param('id') id: string) {
+    return await this.usersService.remove(id)
   }
 }

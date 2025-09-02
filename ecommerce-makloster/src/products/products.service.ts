@@ -1,29 +1,32 @@
 import { Injectable } from '@nestjs/common'
 import { ProductsRepository } from './products.repository'
-import { Product } from './products.entity'
+import { Product } from './entities/products.entity'
 
 @Injectable()
 export class ProductsService {
   constructor(private readonly productsRepository: ProductsRepository) {}
 
-  findAll() {
-    return this.productsRepository.findAll()
+  async findAll(page: number, limit: number) {
+    return await this.productsRepository.findAll(page, limit)
   }
 
-  addOne(createProduct: Product): string {
-    this.productsRepository.addOne(createProduct)
-    return `Nuevo producto creado con #${createProduct.id}`
+  async addOne(createProduct: Product) {
+    return await this.productsRepository.addOne(createProduct)
   }
 
-  findOne(id: string): Product | undefined {
-    return this.productsRepository.findOne(id)
+  async findOne(id: string) {
+    return await this.productsRepository.findOne(id)
   }
 
-  update(id: string, updateProduct: Product): string {
-    return this.productsRepository.update(id, updateProduct)
+  async addProducts() {
+    return await this.productsRepository.addProducts()
   }
 
-  remove(id: string): string {
-    return this.productsRepository.delete(id)
+  async update(id: string, product: Product) {
+    return await this.productsRepository.update(id, product)
+  }
+
+  async remove(id: string) {
+    return await this.productsRepository.remove(id)
   }
 }

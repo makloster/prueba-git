@@ -1,57 +1,94 @@
-import { Product } from './products.entity'
+import { InjectRepository } from '@nestjs/typeorm'
+import { Repository } from 'typeorm'
+import { Category } from '../categories/entities/categories.entity'
+import { Product } from './entities/products.entity'
+import * as data from '../utils/seeder.json'
 
 export class ProductsRepository {
-  private products: Product[] = [
-    {
-      id: '1',
-      name: 'Teclado',
-      description: 'Periférico',
-      price: 300,
-      stock: true,
-      imgUrl: 'www.somepage.com/teclado.jpg',
-    },
-    {
-      id: '2',
-      name: 'Monitor',
-      description: 'Periférico visual',
-      price: 1000,
-      stock: false,
-      imgUrl: 'www.somepage.com/monitor.jpg',
-    },
-  ]
+  constructor(
+    @InjectRepository(Product)
+    private productsRepository: Repository<Product>,
+    @InjectRepository(Category)
+    private categoriesRepository: Repository<Category>,
+  ) {}
 
-  findAll(): Product[] {
-    return this.products
+  async findAll(page: number = 1, limit: number = 5): Promise<Product[]> {
+    const products = await this.productsRepository.find({
+      relations: {
+        category: true,
+      },
+    })
+
+    let inStock = products.filter((product) => product.stock > 0)
+
+    const startIndex = (page - 1) * limit
+    const endIndex = startIndex + +limit
+
+    inStock = inStock.slice(startIndex, endIndex)
+
+    return inStock
   }
 
-  findOne(id: string): Product | undefined {
-    const productFound = this.products.find((product) => product.id == id)
-    return productFound
+  async findOne(id: string) {
+    const product = await this.productsRepository.findOneBy({ id })
+
+    if (!product) {
+      return 'Product not found'
+    }
+
+    return product
   }
 
-  addOne(newProduct: Product): string {
-    const newId = this.findAll().length + 1
-    newProduct.id = newId.toString()
-    this.products.push(newProduct)
-    return `Producto #${newProduct.id} creado`
+  async addProducts() {
+    const categories = await this.categoriesRepository.find() // smartphone, monitor, keyboard, mouse
+
+    data?.map(async (element) => {
+      const relatedCategory = categories.find(
+        (category) => category.name === element.category,
+      )
+
+      const product = new Product()
+      product.name = element.name
+      product.description = element.description
+      product.price = element.price
+      product.stock = element.stock
+      product.category = relatedCategory
+
+      await this.productsRepository
+        .createQueryBuilder()
+        .insert()
+        .into(Product)
+        .values(product)
+        .orUpdate(['description', 'price', 'stock'], ['name'])
+        .execute()
+    })
+
+    return 'Productos agregados'
   }
 
-  update(id: string, updateProduct: Product): string {
-    const index = this.products.findIndex((product) => product.id == id)
+  async update(id: string, product: Product) {
+    await this.productsRepository.update(id, product)
 
-    this.products[index].name = updateProduct.name
-    this.products[index].description = updateProduct.description
-    this.products[index].price = updateProduct.price
-    this.products[index].stock = updateProduct.stock
-    this.products[index].imgUrl = updateProduct.imgUrl
+    const updatedProduct = await this.productsRepository.findOneBy({ id })
 
-    return `Producto #${index} actualizado`
+    return updatedProduct
   }
 
-  delete(id: string): string {
-    const index = this.products.findIndex((product) => product.id == id)
-    this.products.splice(index, 1)
+  async addOne(product: Partial<Product>): Promise<Partial<Product>> {
+    const newProduct = await this.productsRepository.save(product)
 
-    return `Producto #${index} eliminado`
+    return newProduct
+  }
+
+  async remove(id: string): Promise<Partial<Product> | string> {
+    const product = await this.productsRepository.findOneBy({ id })
+
+    if (!product) {
+      return 'Producto no encontrado'
+    }
+
+    this.productsRepository.remove(product)
+
+    return product
   }
 }
