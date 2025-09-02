@@ -5,7 +5,6 @@ import { OrderDetail } from './entities/orders-details.entity'
 import { Product } from '../products/entities/products.entity'
 import { In, Repository } from 'typeorm'
 import { User } from '../users/entities/users.entity'
-import { CreateOrderProductDto } from './dto/create-order.dto'
 
 @Injectable()
 export class OrdersRepository {
@@ -23,7 +22,7 @@ export class OrdersRepository {
     private usersRepository: Repository<User>,
   ) {}
 
-  async addOrder(userId: string, products: CreateOrderProductDto[]) {
+  async addOrder(userId: string, products: Partial<Product>[]) {
     const user = await this.usersRepository.findOneBy({ id: userId })
 
     if (!user) {

@@ -4,6 +4,7 @@ import {
   Delete,
   Get,
   Param,
+  ParseUUIDPipe,
   Post,
   Put,
   Query,
@@ -20,13 +21,13 @@ export class ProductsController {
     return await this.productsService.findAll(page, limit)
   }
 
-  @Get('seeder') //      /products/seeder
+  @Get('seeder')
   async addProducts() {
     return await this.productsService.addProducts()
   }
 
   @Get(':id')
-  async findOne(@Param('id') id: string) {
+  async findOne(@Param('id', ParseUUIDPipe) id: string) {
     return await this.productsService.findOne(id)
   }
 
@@ -38,13 +39,16 @@ export class ProductsController {
 
   @Put(':id')
   // @UseGuards(AuthGuard)
-  async update(@Query('id') id: string, @Body() updateProduct: Product) {
+  async update(
+    @Query('id', ParseUUIDPipe) id: string,
+    @Body() updateProduct: Product,
+  ) {
     return await this.productsService.update(id, updateProduct)
   }
 
   @Delete(':id')
   // @UseGuards(AuthGuard)
-  async remove(@Param('id') id: string) {
+  async remove(@Param('id', ParseUUIDPipe) id: string) {
     return await this.productsService.remove(id)
   }
 }

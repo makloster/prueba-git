@@ -3,9 +3,8 @@ import {
   Controller,
   Delete,
   Get,
-  HttpCode,
-  HttpStatus,
   Param,
+  ParseUUIDPipe,
   Post,
   Put,
   Query,
@@ -15,13 +14,13 @@ import { UsersService } from './users.service'
 import { User } from './entities/users.entity'
 import { validateUser } from '../utils/validate'
 import { AuthGuard } from '../auth/guards/auth.guard'
+import { CreateUserDto } from './dto/create-user.dto'
 
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get()
-  @HttpCode(HttpStatus.OK)
   // @UseGuards(AuthGuard)
   async getUsersList(
     @Query('page') page: number = 1,
@@ -31,37 +30,28 @@ export class UsersController {
   }
 
   @Post()
-  @HttpCode(HttpStatus.CREATED)
-  async addOne(@Body() createUser: User) {
-    if (validateUser(createUser)) {
-      return await this.usersService.addOne(createUser)
-    } else {
-      return 'Usuario no válido'
-    }
+  async addOne(@Body() createUser: CreateUserDto) {
+    return await this.usersService.addOne(createUser)
   }
 
   @Get(':id')
-  @HttpCode(HttpStatus.OK)
   // @UseGuards(AuthGuard)
-  async findOne(@Param('id') id: string) {
+  async findOne(@Param('id', ParseUUIDPipe) id: string) {
     return await this.usersService.findOne(id)
   }
 
   @Put(':id')
-  @HttpCode(HttpStatus.OK)
   // @UseGuards(AuthGuard)
-  async update(@Param('id') id: string, @Body() updateUser: User) {
-    if (validateUser(updateUser)) {
-      return await this.usersService.update(id, updateUser)
-    } else {
-      return 'Usuario no válido'
-    }
+  async update(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() updateUser: CreateUserDto,
+  ) {
+    return await this.usersService.update(id, updateUser)
   }
 
   @Delete(':id')
-  @HttpCode(HttpStatus.OK)
   // @UseGuards(AuthGuard)
-  async remove(@Param('id') id: string) {
+  async remove(@Param('id', ParseUUIDPipe) id: string) {
     return await this.usersService.remove(id)
   }
 }
