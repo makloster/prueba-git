@@ -11,8 +11,6 @@ import {
   UseGuards,
 } from '@nestjs/common'
 import { UsersService } from './users.service'
-import { User } from './entities/users.entity'
-import { validateUser } from '../utils/validate'
 import { AuthGuard } from '../auth/guards/auth.guard'
 import { CreateUserDto } from './dto/create-user.dto'
 
