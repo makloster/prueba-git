@@ -1,6 +1,9 @@
 import {
   Controller,
+  FileTypeValidator,
+  MaxFileSizeValidator,
   Param,
+  ParseFilePipe,
   Post,
   UploadedFile,
   UseInterceptors,
@@ -16,7 +19,20 @@ export class FileUploadController {
   @UseInterceptors(FileInterceptor('file'))
   async uploadProduct(
     @Param('id') id: string,
-    @UploadedFile() file: Express.Multer.File,
+    @UploadedFile(
+      new ParseFilePipe({
+        validators: [
+          new MaxFileSizeValidator({
+            maxSize: 200 * 1024,
+            message: 'File size must not exceed 200 kb!',
+          }),
+          new FileTypeValidator({
+            fileType: /(jpg|jpeg|png|webp)$/,
+          }),
+        ],
+      }),
+    )
+    file: Express.Multer.File,
   ) {
     return this.fileUploadService.uploadProductImage(file, id)
   }
