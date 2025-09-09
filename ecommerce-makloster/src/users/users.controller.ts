@@ -19,7 +19,7 @@ export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get()
-  // @UseGuards(AuthGuard)
+  @UseGuards(AuthGuard)
   async getUsersList(
     @Query('page') page: number = 1,
     @Query('limit') limit: number = 5,
@@ -27,19 +27,14 @@ export class UsersController {
     return await this.usersService.findAll(page, limit)
   }
 
-  // @Post()
-  // async addOne(@Body() createUser: CreateUserDto) {
-  //   return await this.usersService.addOne(createUser)
-  // }
-
   @Get(':id')
-  // @UseGuards(AuthGuard)
+  @UseGuards(AuthGuard)
   async findOne(@Param('id', ParseUUIDPipe) id: string) {
     return await this.usersService.findOne(id)
   }
 
   @Put(':id')
-  // @UseGuards(AuthGuard)
+  @UseGuards(AuthGuard)
   async update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() updateUser: CreateUserDto,
@@ -48,7 +43,7 @@ export class UsersController {
   }
 
   @Delete(':id')
-  // @UseGuards(AuthGuard)
+  @UseGuards(AuthGuard)
   async remove(@Param('id', ParseUUIDPipe) id: string) {
     return await this.usersService.remove(id)
   }

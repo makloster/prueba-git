@@ -6,10 +6,12 @@ import {
   ParseFilePipe,
   Post,
   UploadedFile,
+  UseGuards,
   UseInterceptors,
 } from '@nestjs/common'
 import { FileUploadService } from './file-upload.service'
 import { FileInterceptor } from '@nestjs/platform-express'
+import { AuthGuard } from '../auth/guards/auth.guard'
 
 @Controller('files')
 export class FileUploadController {
@@ -17,6 +19,7 @@ export class FileUploadController {
 
   @Post('uploadImage/:id')
   @UseInterceptors(FileInterceptor('file'))
+  @UseGuards(AuthGuard)
   async uploadProduct(
     @Param('id') id: string,
     @UploadedFile(

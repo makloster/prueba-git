@@ -8,9 +8,11 @@ import {
   Post,
   Put,
   Query,
+  UseGuards,
 } from '@nestjs/common'
 import { ProductsService } from './products.service'
 import { Product } from './entities/products.entity'
+import { AuthGuard } from '../auth/guards/auth.guard'
 
 @Controller('products')
 export class ProductsController {
@@ -27,6 +29,7 @@ export class ProductsController {
   }
 
   @Get(':id')
+  @UseGuards(AuthGuard)
   async findOne(@Param('id', ParseUUIDPipe) id: string) {
     return await this.productsService.findOne(id)
   }
