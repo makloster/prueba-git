@@ -2,10 +2,14 @@ import { Injectable } from '@nestjs/common'
 import { UsersRepository } from '../users/users.repository'
 import { CreateUserDto } from '../users/dto/create-user.dto'
 import * as bcrypt from 'bcrypt'
+import { JwtService } from '@nestjs/jwt'
 
 @Injectable()
 export class AuthService {
-  constructor(private readonly usersRepository: UsersRepository) {}
+  constructor(
+    private readonly usersRepository: UsersRepository,
+    private jwtService: JwtService,
+  ) {}
 
   async signUp(newUser: CreateUserDto) {
     const foundUser = await this.usersRepository.findByEmail(newUser.email)
@@ -35,10 +39,26 @@ export class AuthService {
   }
 
   async signIn(email: string, password: string) {
-    const user = await this.usersRepository.findByEmail(email)
-    if (!user || user?.password !== password) {
-      return 'Credenciales incorrectas!'
+    const userFound = await this.usersRepository.findByEmail(email)
+    if (!userFound) {
+      return 'Credenciales no válidas!'
     }
-    return 'Login exitoso!'
+    const isPasswordMatch = await bcrypt.compare(password, userFound?.password)
+    if (!isPasswordMatch) {
+      return 'Credenciales no válidas!'
+    }
+
+    const userPayload = {
+      id: userFound.id,
+      email: userFound.email,
+      isAdmin: userFound.isAdmin,
+    }
+
+    const token = this.jwtService.sign(userPayload)
+
+    return {
+      token,
+      message: 'Usuario logueado exitosamente!',
+    }
   }
 }
