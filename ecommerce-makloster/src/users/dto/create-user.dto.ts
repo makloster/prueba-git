@@ -39,6 +39,9 @@ export class CreateUserDto {
   password: string
 
   @IsNotEmpty()
+  confirmPassword: string
+
+  @IsNotEmpty()
   @IsString()
   @MinLength(3)
   @MaxLength(80)

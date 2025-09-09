@@ -27,10 +27,10 @@ export class UsersController {
     return await this.usersService.findAll(page, limit)
   }
 
-  @Post()
-  async addOne(@Body() createUser: CreateUserDto) {
-    return await this.usersService.addOne(createUser)
-  }
+  // @Post()
+  // async addOne(@Body() createUser: CreateUserDto) {
+  //   return await this.usersService.addOne(createUser)
+  // }
 
   @Get(':id')
   // @UseGuards(AuthGuard)
