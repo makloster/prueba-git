@@ -18,7 +18,7 @@ export class Order {
   date: Date
 
   @OneToOne(() => OrderDetail, (orderDetail) => orderDetail.order)
-  @JoinColumn({ name: 'order_detail_id' }) // esta es la entidad 'dueña' de la relación === tiene la FK
+  @JoinColumn({ name: 'order_detail_id' })
   orderDetail: OrderDetail
 
   @ManyToOne(() => User, (user) => user.orders)

@@ -29,6 +29,12 @@ export class AuthGuard implements CanActivate {
       user.exp = new Date(user.exp * 1000)
       user.iat = new Date(user.exp * 1000)
 
+      if (user.isAdmin) {
+        user.roles = ['admin']
+      } else {
+        user.roles = ['user']
+      }
+
       request.user = user
 
       return true

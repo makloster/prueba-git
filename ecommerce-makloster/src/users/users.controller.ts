@@ -5,7 +5,6 @@ import {
   Get,
   Param,
   ParseUUIDPipe,
-  Post,
   Put,
   Query,
   UseGuards,
@@ -13,13 +12,17 @@ import {
 import { UsersService } from './users.service'
 import { AuthGuard } from '../auth/guards/auth.guard'
 import { CreateUserDto } from './dto/create-user.dto'
+import { RolesGuard } from '../auth/guards/roles.guard'
+import { Roles } from '../decorators/roles/roles.decorator'
+import { Role } from '../enum/roles.enum'
 
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get()
-  @UseGuards(AuthGuard)
+  @Roles(Role.Admin)
+  @UseGuards(AuthGuard, RolesGuard)
   async getUsersList(
     @Query('page') page: number = 1,
     @Query('limit') limit: number = 5,
