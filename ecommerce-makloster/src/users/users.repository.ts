@@ -35,7 +35,7 @@ export class UsersRepository {
     return userWithoutPassword
   }
 
-  async findByEmail(email: string): Promise<User> {
+  async findByEmail(email: string): Promise<User | null> {
     return await this.usersRepository.findOneBy({ email })
   }
 
