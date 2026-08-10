@@ -1,3 +1,4 @@
+import { ApiProperty } from '@nestjs/swagger'
 import {
   IsEmail,
   IsEmpty,
@@ -11,12 +12,22 @@ import {
 } from 'class-validator'
 
 export class CreateUserDto {
+  @ApiProperty({
+    required: true,
+    description: 'Nombre de usuario',
+    example: 'JuanPerez',
+  })
   @IsNotEmpty()
   @IsString()
   @MinLength(3)
   @MaxLength(80)
   name: string
 
+  @ApiProperty({
+    required: true,
+    description: 'Mail del usuario',
+    example: 'juanperez@mail.com',
+  })
   @IsNotEmpty()
   @IsEmail()
   email: string

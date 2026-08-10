@@ -15,7 +15,14 @@ import { CreateUserDto } from './dto/create-user.dto'
 import { RolesGuard } from '../auth/guards/roles.guard'
 import { Roles } from '../decorators/roles/roles.decorator'
 import { Role } from '../enum/roles.enum'
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger'
 
+@ApiTags('Usuarios - Endpoints')
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
@@ -23,6 +30,13 @@ export class UsersController {
   @Get()
   @Roles(Role.Admin)
   @UseGuards(AuthGuard, RolesGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Lista todos los usuarios' })
+  @ApiResponse({
+    status: 200,
+    description: 'Listado obtenido satisfactoriamente',
+  })
+  @ApiResponse({ status: 401, description: 'No autorizado' })
   async getUsersList(
     @Query('page') page: number = 1,
     @Query('limit') limit: number = 5,
